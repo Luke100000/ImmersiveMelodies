@@ -1,3 +1,7 @@
+# 0.8.5
+
+* Fixed midi exception spam
+
 # 0.8.4
 
 * Fixed the integrated server leaking after leaving a world

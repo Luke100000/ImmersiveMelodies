@@ -3,6 +3,7 @@ package immersive_melodies;
 import net.minecraft.client.Minecraft;
 
 import javax.sound.midi.*;
+import javax.sound.midi.spi.MidiDeviceProvider;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -48,7 +49,9 @@ public class MidiListener {
 
     private static final class MidiListenerThread extends Thread {
         private final Map<MidiDevice.Info, MidiConnection> connections = new HashMap<>();
+        private final Map<MidiDevice.Info, MidiDeviceProvider> providers = new LinkedHashMap<>();
         private volatile boolean running = true;
+        private List<MidiDeviceProvider> providerList;
 
         MidiListenerThread() {
             super("ImmersiveMelodies-MIDI");
@@ -81,8 +84,31 @@ public class MidiListener {
             }
         }
 
+        private MidiDevice.Info[] queryDeviceInfos() {
+            if (providerList == null) {
+                providerList = new ArrayList<>();
+                try {
+                    ServiceLoader.load(MidiDeviceProvider.class).forEach(providerList::add);
+                } catch (ServiceConfigurationError e) {
+                    Common.LOGGER.warn("Error loading MIDI providers", e);
+                }
+            }
+
+            providers.clear();
+            for (MidiDeviceProvider provider : providerList) {
+                try {
+                    for (MidiDevice.Info info : provider.getDeviceInfo()) {
+                        providers.putIfAbsent(info, provider);
+                    }
+                } catch (RuntimeException e) {
+                    Common.LOGGER.warn("Error querying MIDI provider {}", provider.getClass().getName(), e);
+                }
+            }
+            return providers.keySet().toArray(new MidiDevice.Info[0]);
+        }
+
         private void scanDevices() {
-            MidiDevice.Info[] midiDevices = MidiSystem.getMidiDeviceInfo();
+            MidiDevice.Info[] midiDevices = queryDeviceInfos();
             Set<MidiDevice.Info> availableDevices = new HashSet<>(Arrays.asList(midiDevices));
             connections.entrySet().removeIf(entry -> {
                 MidiConnection connection = entry.getValue();
@@ -99,7 +125,7 @@ public class MidiListener {
                 if (connections.containsKey(info)) continue;
 
                 try {
-                    MidiDevice device = MidiSystem.getMidiDevice(info);
+                    MidiDevice device = providers.get(info).getDevice(info);
                     if (device.getMaxTransmitters() == 0) continue;
 
                     connections.put(info, new MidiConnection(device));
