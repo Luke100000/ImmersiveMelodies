@@ -11,7 +11,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.function.IntFunction;
 
@@ -38,6 +37,7 @@ public record ItemActionMessage(State state, ResourceLocation melody) implements
                     case PLAY -> instrument.play(stack, melody, e.level(), e);
                     case CONTINUE -> instrument.play(stack, e.level());
                     case PAUSE -> instrument.pause(stack, e.level());
+                    case DESELECT -> instrument.deselect(stack);
                 }
             }
         });
@@ -51,7 +51,8 @@ public record ItemActionMessage(State state, ResourceLocation melody) implements
     public enum State {
         PLAY(0),
         CONTINUE(1),
-        PAUSE(2);
+        PAUSE(2),
+        DESELECT(3);
 
         State(int id) {
             this.id = id;
