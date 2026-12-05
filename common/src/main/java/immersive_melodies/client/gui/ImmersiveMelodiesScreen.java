@@ -50,6 +50,7 @@ public class ImmersiveMelodiesScreen extends Screen {
     private boolean showTrackSelection;
     private Set<Integer> enabledTracks;
     private ResourceLocation selected;
+    private boolean paused;
 
     private void setError(Component error) {
         this.error = error;
@@ -85,13 +86,16 @@ public class ImmersiveMelodiesScreen extends Screen {
         list = new MelodyListWidget(this.minecraft, this, this.width / 2 - 75, 150, y, 162, true);
         trackList = new MelodyListWidget(this.minecraft, this, this.width / 2 + 99, 92, y + 8, 142, false);
 
-        refreshPage();
-
         // Select the current melody
         ItemStack stack = getInstrumentStack();
         if (stack.getItem() instanceof InstrumentItem item) {
-            selected = item.getMelody(stack);
+            paused = item.isPaused(stack);
+            if (item.hasMelody(stack)) {
+                selected = item.getMelody(stack);
+            }
         }
+
+        refreshPage();
     }
 
     private void updateTrackList() {
@@ -104,6 +108,15 @@ public class ImmersiveMelodiesScreen extends Screen {
             }
         } else {
             enabledTracks = new HashSet<>();
+        }
+    }
+
+    private void updatePaused() {
+        ItemStack stack = getInstrumentStack();
+        boolean newPaused = stack.getItem() instanceof InstrumentItem item && item.isPaused(stack);
+        if (newPaused != paused) {
+            paused = newPaused;
+            refreshPage();
         }
     }
 
@@ -183,6 +196,7 @@ public class ImmersiveMelodiesScreen extends Screen {
         super.tick();
 
         updateTrackList();
+        updatePaused();
     }
 
     @Override
@@ -209,7 +223,7 @@ public class ImmersiveMelodiesScreen extends Screen {
 
         // Print help for noobs
         if (!Config.getInstance().clickedHelp) {
-            context.renderTooltip(font, Component.translatable("immersive_melodies.read"), width / 2 + 55, height / 2 + 69 + 17);
+            context.renderTooltip(font, Component.translatable("immersive_melodies.read"), width / 2 + 69, height / 2 + 69 + 17);
         }
 
         // Print error
@@ -228,6 +242,7 @@ public class ImmersiveMelodiesScreen extends Screen {
 
         // Build the melody list
         list.clearEntries();
+        list.setSelectedIdentifier(selected);
         String lastPath = "";
         for (Map.Entry<ResourceLocation, MelodyDescriptor> entry : ClientMelodyManager.getMelodiesList().entrySet().stream()
                 .filter(e -> this.search.getValue().isEmpty() || e.getValue().getName().toLowerCase(Locale.ROOT).contains(this.search.getValue().toLowerCase(Locale.ROOT)))
@@ -254,14 +269,16 @@ public class ImmersiveMelodiesScreen extends Screen {
             String[] split = key.split("/", 2);
             MutableComponent name = Component.translatableWithFallback("immersive_melodies.melodies." + split[split.length - 1], entry.getValue().getName());
             list.addEntry(entry.getKey(), name, () -> {
-                Network.sendToServer(ItemActionMessage.fromStateAndMelody(ItemActionMessage.State.PLAY, entry.getKey()));
-                selected = entry.getKey();
+                if (entry.getKey().equals(selected)) {
+                    Network.sendToServer(ItemActionMessage.fromState(ItemActionMessage.State.DESELECT));
+                    selected = null;
+                } else {
+                    Network.sendToServer(ItemActionMessage.fromStateAndMelody(ItemActionMessage.State.PLAY, entry.getKey()));
+                    selected = entry.getKey();
+                }
                 refreshPage();
             });
 
-            if (entry.getKey().equals(selected)) {
-                list.setSelected(list.children().get(list.children().size() - 1));
-            }
         }
 
         // Build the track list
@@ -293,49 +310,40 @@ public class ImmersiveMelodiesScreen extends Screen {
         }, () -> List.of(Component.translatable("immersive_melodies.close").getVisualOrderText())));
 
         // Track selection
-        addRenderableWidget(new TexturedButtonWidget(width / 2 - 55, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 16, 256, 256, Component.nullToEmpty(null), button -> {
+        addRenderableWidget(new TexturedButtonWidget(width / 2 - 48, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 16, 256, 256, Component.nullToEmpty(null), button -> {
             this.showTrackSelection = !this.showTrackSelection;
             refreshPage();
         }, () -> List.of(Component.translatable("immersive_melodies.tracks").getVisualOrderText())));
 
         // Free playing
-        addRenderableWidget(new TexturedButtonWidget(width / 2 - 35, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 0, 256, 256, Component.nullToEmpty(null), button -> {
+        addRenderableWidget(new TexturedButtonWidget(width / 2 - 28, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 0, 256, 256, Component.nullToEmpty(null), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(new ImmersiveMelodiesFreePlayingScreen());
             }
         }, () -> List.of(Component.translatable("immersive_melodies.keyboard").getVisualOrderText())));
 
-        // Pause
-        addRenderableWidget(new TexturedButtonWidget(width / 2 - 15, y, 16, 16, BACKGROUND_TEXTURE, 256 - 32, 32, 256, 256, Component.nullToEmpty(null), button -> {
-            Network.sendToServer(ItemActionMessage.fromState(ItemActionMessage.State.PAUSE));
-        }, () -> List.of(Component.translatable("immersive_melodies.pause").getVisualOrderText())));
-
-        // Play
-        addRenderableWidget(new TexturedButtonWidget(width / 2 + 5, y, 16, 16, BACKGROUND_TEXTURE, 256 - 16, 32, 256, 256, Component.nullToEmpty(null), button -> {
-            Network.sendToServer(ItemActionMessage.fromState(ItemActionMessage.State.CONTINUE));
-        }, () -> List.of(Component.translatable("immersive_melodies.play").getVisualOrderText())));
-
-        int actionX = width / 2 + 25;
+        // Play / Pause
+        addRenderableWidget(new TexturedButtonWidget(width / 2 - 8, y, 16, 16, BACKGROUND_TEXTURE, paused ? 256 - 16 : 256 - 32, 32, 256, 256, Component.nullToEmpty(null), button -> {
+            Network.sendToServer(ItemActionMessage.fromState(paused ? ItemActionMessage.State.CONTINUE : ItemActionMessage.State.PAUSE));
+        }, () -> List.of(Component.translatable(paused ? "immersive_melodies.play" : "immersive_melodies.pause").getVisualOrderText())));
 
         // Delete
         if (selected != null && (Utils.canDelete(selected, Minecraft.getInstance().player))) {
-            addRenderableWidget(new TexturedButtonWidget(actionX, y, 16, 16, BACKGROUND_TEXTURE, 256 - 16, 16, 256, 256, Component.nullToEmpty(null), button -> {
+            addRenderableWidget(new TexturedButtonWidget(width / 2 + 19, y, 16, 16, BACKGROUND_TEXTURE, 256 - 16, 16, 256, 256, Component.nullToEmpty(null), button -> {
                 Network.sendToServer(new MelodyDeleteRequest(selected));
                 selected = null;
             }, () -> List.of(Component.translatable("immersive_melodies.delete").getVisualOrderText())));
-            actionX += 20;
         }
 
         // Upload
-        addRenderableWidget(new TexturedButtonWidget(actionX, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 48, 256, 256, Component.empty(), button -> {
+        addRenderableWidget(new TexturedButtonWidget(width / 2 + 39, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 48, 256, 256, Component.empty(), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(new MelodyUploadScreen(this));
             }
         }, () -> List.of(Component.translatable("immersive_melodies.upload").getVisualOrderText())));
-        actionX += 20;
 
         // Help
-        addRenderableWidget(new TexturedButtonWidget(actionX, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 32, 256, 256, Component.nullToEmpty(null), button -> {
+        addRenderableWidget(new TexturedButtonWidget(width / 2 + 59, y, 16, 16, BACKGROUND_TEXTURE, 256 - 48, 32, 256, 256, Component.nullToEmpty(null), button -> {
             openHelp();
             if (!Config.getInstance().clickedHelp) {
                 Config.getInstance().clickedHelp = true;

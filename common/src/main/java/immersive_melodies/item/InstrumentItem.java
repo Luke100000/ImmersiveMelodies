@@ -80,7 +80,17 @@ public class InstrumentItem extends Item {
     }
 
     public boolean isPlaying(ItemStack stack) {
-        return stack.getOrCreateTag().getBoolean(TAG_PLAYING);
+        return hasMelody(stack) && !isPaused(stack);
+    }
+
+    public boolean isPaused(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains(TAG_PLAYING) && !tag.getBoolean(TAG_PLAYING);
+    }
+    
+    public boolean hasMelody(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && !tag.getString(TAG_MELODY).isEmpty();
     }
 
     public void inventoryClientTick(ItemStack stack, Level world, Entity entity) {
@@ -206,7 +216,7 @@ public class InstrumentItem extends Item {
 
     public void inventoryServerTick(ItemStack stack, ServerLevel world, Entity entity) {
         // autoplay
-        if (!(entity instanceof Player) && !isPlaying(stack)) {
+        if (!(entity instanceof Player) && !isPaused(stack) && !hasMelody(stack)) {
             ItemStack playingStack = null;
             for (ItemStack handItem : entity.getHandSlots()) {
                 if (handItem != stack && handItem.getItem() instanceof InstrumentItem instrument && instrument.isPlaying(handItem)) {
@@ -281,7 +291,7 @@ public class InstrumentItem extends Item {
     }
 
     /**
-     * Resumes playback at its paused position. Call on the server thread.
+     * Resumes playback at its paused position.
      */
     public void play(ItemStack stack, Level world) {
         if (stack.getOrCreateTag().contains(TAG_PAUSED_TIME)) {
@@ -294,14 +304,26 @@ public class InstrumentItem extends Item {
     }
 
     /**
-     * Pauses playback. Call on the server thread.
-     * Mobs holding the instrument start playing again on their next instrument tick.
+     * Pauses playback.
      */
     public void pause(ItemStack stack, Level world) {
         if (isPlaying(stack)) {
             stack.getOrCreateTag().putLong(TAG_PAUSED_TIME, world.getGameTime());
         }
         stack.getOrCreateTag().putBoolean(TAG_PLAYING, false);
+    }
+
+    /**
+     * Clears the selected melody but keeps the pause state.
+     */
+    public void deselect(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag != null) {
+            tag.remove(TAG_MELODY);
+            tag.remove(TAG_START_TIME);
+            tag.remove(TAG_PAUSED_TIME);
+            tag.remove(TAG_TRACKS);
+        }
     }
 
     public Set<Integer> getEnabledTracks(ItemStack stack) {

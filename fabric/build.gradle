@@ -20,6 +20,12 @@ loom {
     }
 }
 
+repositories {
+    maven { url "https://api.modrinth.com/maven" }
+    maven { url "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    maven { url "https://maven.ladysnake.org/releases" }
+}
+
 configurations {
     common
     shadowCommon // Don't use shadow from the shadow plugin because we don't want IDEA to index this.
@@ -31,6 +37,14 @@ configurations {
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
     modApi "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+
+    modLocalRuntime "maven.modrinth:armor-statues:v8.0.3-1.20.1-Fabric"
+    modLocalRuntime "maven.modrinth:puzzles-lib:v8.0.21-1.20.1-Fabric"
+    modLocalRuntime "maven.modrinth:forge-config-api-port:v8.0.3-1.20.1-Fabric"
+    modLocalRuntime("fuzs.puzzlesapi:puzzlesapi-fabric:8.1.2") { transitive false }
+    modLocalRuntime("fuzs.puzzlesaccessapi:puzzlesaccessapi-fabric:8.0.5") { transitive false }
+    modLocalRuntime("dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.1") { transitive false }
+    modLocalRuntime("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.1") { transitive false }
 
     common(project(path: ":common", configuration: "namedElements")) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }

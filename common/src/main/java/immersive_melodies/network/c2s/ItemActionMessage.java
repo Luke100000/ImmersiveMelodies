@@ -5,7 +5,6 @@ import immersive_melodies.network.ImmersivePayload;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 public record ItemActionMessage(State state, ResourceLocation melody) implements ImmersivePayload {
     public static ItemActionMessage fromStateAndMelody(State state, ResourceLocation melody) {
@@ -34,6 +33,7 @@ public record ItemActionMessage(State state, ResourceLocation melody) implements
                     case PLAY -> instrument.play(stack, melody, e.level(), e);
                     case CONTINUE -> instrument.play(stack, e.level());
                     case PAUSE -> instrument.pause(stack, e.level());
+                    case DESELECT -> instrument.deselect(stack);
                 }
             }
         });
@@ -42,6 +42,7 @@ public record ItemActionMessage(State state, ResourceLocation melody) implements
     public enum State {
         PLAY,
         CONTINUE,
-        PAUSE
+        PAUSE,
+        DESELECT
     }
 }
