@@ -1,3 +1,8 @@
+# 0.8.6
+
+* Playing freely now also emits game events (Skulk sensors)
+* Paused instruments no longer play when held by mobs
+
 # 0.8.5
 
 * Fixed midi exception spam
