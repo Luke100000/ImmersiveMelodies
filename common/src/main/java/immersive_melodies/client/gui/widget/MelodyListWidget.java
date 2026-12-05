@@ -1,5 +1,6 @@
 package immersive_melodies.client.gui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import immersive_melodies.client.gui.ImmersiveMelodiesScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -106,7 +107,7 @@ public class MelodyListWidget extends ObjectSelectionList<MelodyListWidget.Melod
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-            if (event.button() == 0 && onPress != null) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && onPress != null) {
                 onPress.run();
                 return true;
             }

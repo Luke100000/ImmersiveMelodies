@@ -1,5 +1,7 @@
 package immersive_melodies.client.gui;
 
+import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.platform.InputConstants;
 import immersive_melodies.Common;
 import immersive_melodies.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.Minecraft;
@@ -11,7 +13,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Util;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -116,7 +117,7 @@ public class MelodyUploadScreen extends Screen {
     private void openDirectory() {
         try {
             Files.createDirectories(directory);
-            Util.getPlatform().openFile(directory.toFile());
+            Blaze3D.openPath(directory);
         } catch (IOException e) {
             Common.LOGGER.error("Could not open local melody directory {}", directory, e);
             error = Component.literal(e.getLocalizedMessage());
@@ -249,7 +250,7 @@ public class MelodyUploadScreen extends Screen {
 
             @Override
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-                if (event.button() == 0) {
+                if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                     LocalFileList.this.setSelected(this);
                     refreshWidgets();
                     return true;

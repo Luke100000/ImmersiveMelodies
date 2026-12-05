@@ -17,7 +17,7 @@ public class JsonConfig {
     public int version = 0;
 
     int getVersion() {
-        return 1;
+        return 2;
     }
 
     public static File getConfigFile() {

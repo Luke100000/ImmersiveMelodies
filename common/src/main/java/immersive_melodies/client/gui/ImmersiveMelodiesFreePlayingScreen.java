@@ -85,7 +85,7 @@ public class ImmersiveMelodiesFreePlayingScreen extends Screen {
         context.fill(x - 1, y - 1, x + KEY_WIDTH + 1, y + KEY_HEIGHT + 1, borderColor);
         context.fill(x, y, x + KEY_WIDTH, y + KEY_HEIGHT, backgroundColor);
 
-        Component keyName = InputConstants.Type.KEYSYM.getOrCreate(keyCode).getDisplayName();
+        Component keyName = InputConstants.Type.KEYBOARD.getOrCreate(keyCode).getDisplayName();
         context.centeredText(this.font, keyName, x + KEY_WIDTH / 2, y + 4, keyColor);
         context.centeredText(this.font, midiName(midi), x + KEY_WIDTH / 2, y + 16, noteColor);
     }

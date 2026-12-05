@@ -1,5 +1,6 @@
 package immersive_melodies.client.gui;
 
+import com.mojang.blaze3d.Blaze3D;
 import immersive_melodies.Common;
 import immersive_melodies.Config;
 import immersive_melodies.client.gui.widget.MelodyListWidget;
@@ -27,7 +28,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 import java.io.ByteArrayInputStream;
@@ -131,7 +131,7 @@ public class ImmersiveMelodiesScreen extends Screen {
 
     private void openHelp() {
         try {
-            Util.getPlatform().openUri(URI.create("https://github.com/Luke100000/ImmersiveMelodies/wiki/Custom-Melodies"));
+            Blaze3D.openUri(URI.create("https://github.com/Luke100000/ImmersiveMelodies/wiki/Custom-Melodies"));
         } catch (Exception e) {
             Common.LOGGER.error(e);
         }

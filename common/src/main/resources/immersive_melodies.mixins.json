@@ -8,7 +8,7 @@
     "ServerWorldMixin"
   ],
   "client": [
-    "AbstractZombieModelMixin", "BipedEntityModelMixin", "ClientWorldMixin", "IllagerEntityModelMixin",
+    "AnimationUtilsMixin", "BipedEntityModelMixin", "ClientWorldMixin", "IllagerEntityModelMixin",
     "LivingEntityRenderStateMixin", "LivingEntityRendererMixin",
     "MusicManagerMixin", "MusicTrackerAccessor", "PiglinEntityModelMixin"
   ],

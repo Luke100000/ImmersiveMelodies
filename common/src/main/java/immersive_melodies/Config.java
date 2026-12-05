@@ -1,5 +1,7 @@
 package immersive_melodies;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import java.util.Map;
 
 import static net.minecraft.world.entity.DropChances.DEFAULT_EQUIPMENT_DROP_CHANCE;
@@ -47,19 +49,19 @@ public final class Config extends JsonConfig {
     public int rightClickToDropEntityInstrumentPermissionLevel = 0;
 
     public Map<Integer, Integer> keycodeToMidi = Map.ofEntries(
-            Map.entry(65, 60), // A -> C4
-            Map.entry(83, 62), // S -> D4
-            Map.entry(68, 64), // D -> E4
-            Map.entry(70, 65), // F -> F4
-            Map.entry(71, 67), // G -> G4
-            Map.entry(72, 69), // H -> A4
-            Map.entry(74, 71), // J -> B4
-            Map.entry(75, 72), // K -> C5
+            Map.entry(InputConstants.KEY_A, 60), // A -> C4
+            Map.entry(InputConstants.KEY_S, 62), // S -> D4
+            Map.entry(InputConstants.KEY_D, 64), // D -> E4
+            Map.entry(InputConstants.KEY_F, 65), // F -> F4
+            Map.entry(InputConstants.KEY_G, 67), // G -> G4
+            Map.entry(InputConstants.KEY_H, 69), // H -> A4
+            Map.entry(InputConstants.KEY_J, 71), // J -> B4
+            Map.entry(InputConstants.KEY_K, 72), // K -> C5
 
-            Map.entry(87, 61), // W -> C#4
-            Map.entry(69, 63), // E -> D#4
-            Map.entry(84, 66), // T -> F#4
-            Map.entry(89, 68), // Y -> G#4
-            Map.entry(85, 70)  // U -> A#4
+            Map.entry(InputConstants.KEY_W, 61), // W -> C#4
+            Map.entry(InputConstants.KEY_E, 63), // E -> D#4
+            Map.entry(InputConstants.KEY_T, 66), // T -> F#4
+            Map.entry(InputConstants.KEY_Y, 68), // Y -> G#4
+            Map.entry(InputConstants.KEY_U, 70)  // U -> A#4
     );
 }
