@@ -14,6 +14,7 @@ import java.util.Objects;
 public class MelodyListWidget extends ObjectSelectionList<MelodyListWidget.MelodyEntry> {
     private final ImmersiveMelodiesScreen currentScreen;
     private final boolean showSelection;
+    private Identifier selectedIdentifier;
 
     public MelodyListWidget(Minecraft client, ImmersiveMelodiesScreen currentScreen, int left, int width, int listY, int listH, boolean showSelection) {
         super(client, width, listH, listY, 10);
@@ -63,6 +64,15 @@ public class MelodyListWidget extends ObjectSelectionList<MelodyListWidget.Melod
     @Override
     protected void enableScissor(GuiGraphicsExtractor context) {
         context.enableScissor(getX() - 15, getY(), getX() + getWidth(), getY() + getHeight());
+    }
+
+    public void setSelectedIdentifier(Identifier identifier) {
+        this.selectedIdentifier = identifier;
+    }
+
+    @Override
+    public MelodyEntry getSelected() {
+        return children().stream().filter(entry -> entry.identifier.equals(selectedIdentifier)).findFirst().orElse(null);
     }
 
     @Override
