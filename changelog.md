@@ -1,3 +1,7 @@
+# 0.8.6
+
+* Playing freely now also emits game events (Skulk sensors)
+
 # 0.8.5
 
 * Fixed midi exception spam
